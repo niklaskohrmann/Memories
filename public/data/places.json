@@ -1,10 +1,25 @@
 [
   {
+    "id": "place-2024-01-09-97179c",
+    "title": "Zuhause",
+    "lat": 51.332454,
+    "lng": 12.394013,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2024-01-09",
+    "image": "./assets/images/img-6214-b8254a3c.webp",
+    "images": [
+      "./assets/images/img-6214-b8254a3c.webp",
+      "./assets/images/img-2468-23bc3abf.webp",
+      "./assets/images/leipzig.webp"
+
+    ]
+  },
+  {
     "id": "place-2024-10-12-cf0490",
-    "title": "Ort 1 (2024-10-12)",
+    "title": "Helsinki",
     "lat": 60.161244,
     "lng": 24.924064,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Weit weg aber doch so nah",
     "date": "2024-10-12",
     "image": "./assets/images/img-6927-cf0490bb.webp",
     "images": [
@@ -12,8 +27,25 @@
     ]
   },
   {
+    "id": "place-2025-01-01-67a453",
+    "title": "Zuhause 2",
+    "lat": 49.749256,
+    "lng": 9.488172,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2025-01-01",
+    "image": "./assets/images/img-7509-67a4537a.webp",
+    "images": [
+      "./assets/images/img-7509-67a4537a.webp",
+      "./assets/images/wuerzburg.webp",
+      "./assets/images/zuhasue 2.webp",
+      "./assets/images/zuhasue2.webp",
+      "./assets/images/silvester.webp",
+      "./assets/images/zuhasue2 (2).webp"
+    ]
+  },
+  {
     "id": "place-2025-02-06-e709a8",
-    "title": "Ort 2 (2025-02-06)",
+    "title": "Instanbul",
     "lat": 41.008464,
     "lng": 28.979975,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
@@ -25,7 +57,7 @@
   },
   {
     "id": "place-2025-08-22-920358",
-    "title": "Ort 3 (2025-08-22)",
+    "title": "Berlin",
     "lat": 52.454642,
     "lng": 13.459,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
@@ -38,7 +70,7 @@
   },
   {
     "id": "place-2025-09-14-a334f5",
-    "title": "Ort 5 (2025-09-14)",
+    "title": "Java 1",
     "lat": -7.706931,
     "lng": 110.351484,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
@@ -54,7 +86,7 @@
   },
   {
     "id": "place-2025-09-16-07c803",
-    "title": "Ort 9 (2025-09-16)",
+    "title": "Java 2",
     "lat": -8.074546,
     "lng": 112.935568,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
@@ -69,7 +101,7 @@
   },
   {
     "id": "place-2025-09-20-6cc521",
-    "title": "Ort 12 (2025-09-20)",
+    "title": "Lombok",
     "lat": -8.741349,
     "lng": 116.394207,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
@@ -77,12 +109,13 @@
     "image": "./assets/images/img-1821-6cc521bb.webp",
     "images": [
       "./assets/images/img-1821-6cc521bb.webp",
-      "./assets/images/img-2182-38d625b4.webp"
+      "./assets/images/img-2182-38d625b4.webp",
+      "./assets/images/lonok.webp"
     ]
   },
   {
     "id": "place-2026-09-16-d8f026",
-    "title": "Ort 14 (2026-09-16)",
+    "title": "Monte Isola",
     "lat": 45.693569,
     "lng": 10.09245,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
@@ -94,7 +127,7 @@
   },
   {
     "id": "place-2026-09-18-ea90a5",
-    "title": "Ort 15 (2026-09-18)",
+    "title": "Milano",
     "lat": 45.465631,
     "lng": 9.190089,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
@@ -106,7 +139,7 @@
   },
   {
     "id": "place-2026-09-21-b13ce0",
-    "title": "Ort 16 (2026-09-21)",
+    "title": "Bayern",
     "lat": 48.100827,
     "lng": 11.430379,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
@@ -119,14 +152,5 @@
       "./assets/images/img-8274-cb40a2f0.webp",
       "./assets/images/img-9882-1fd92514.webp"
     ]
-  },
-  {
-    "id": "lieblingscafe",
-    "title": "Unser Lieblingscafé",
-    "lat": 51.3397,
-    "lng": 12.3731,
-    "description": "Beispiel-Eintrag: Hier kannst du eure erste gemeinsame Erinnerung an diesen Ort reinschreiben.",
-    "date": "2023-05-14",
-    "image": ""
   }
 ]

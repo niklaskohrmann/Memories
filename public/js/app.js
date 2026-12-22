@@ -6,7 +6,7 @@
  */
 
 import { APP_CONFIG, TAB_ITEMS } from "../config/settings.js";
-import { initGenerator } from "./generator.js";
+
 import { initMap } from "./map.js";
 import { initSoundtrack } from "./soundtrack.js";
 
@@ -14,7 +14,7 @@ const LOG_PREFIX = "[App]";
 const TAB_BUTTON_ID_PREFIX = "tab-";
 const HASH_PREFIX = "#";
 const MAP_TAB_ID = "map";
-const GENERATOR_TAB_ID = "generator";
+
 const SOUNDTRACK_TAB_ID = "soundtrack";
 const READY_STATE_LOADING = "loading";
 const VALID_TAB_ID_PATTERN = /^[a-z0-9-]+$/i;
@@ -458,11 +458,6 @@ function initApp() {
         });
     }
 
-    if (tabs.some((tab) => tab.id === GENERATOR_TAB_ID)) {
-      initGenerator().catch((error) => {
-        logError("Generator initialization failed unexpectedly.", error);
-      });
-    }
 
     logInfo("Application initialized.", {
       tabs: tabs.map((tab) => tab.id),
