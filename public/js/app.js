@@ -1,19 +1,21 @@
 /**
  * Application entry point: applies global configuration, validates DOM structure,
  * builds accessible tab navigation, syncs active tabs with the URL hash, and
- * boots feature modules (interactive map and random memory generator).
+ * boots feature modules (map, random memory generator, and Spotify soundtrack).
  * Pure helper functions are exported so core logic is unit-testable in Node.js.
  */
 
 import { APP_CONFIG, TAB_ITEMS } from "../config/settings.js";
 import { initGenerator } from "./generator.js";
 import { initMap } from "./map.js";
+import { initSoundtrack } from "./soundtrack.js";
 
 const LOG_PREFIX = "[App]";
 const TAB_BUTTON_ID_PREFIX = "tab-";
 const HASH_PREFIX = "#";
 const MAP_TAB_ID = "map";
 const GENERATOR_TAB_ID = "generator";
+const SOUNDTRACK_TAB_ID = "soundtrack";
 const READY_STATE_LOADING = "loading";
 const VALID_TAB_ID_PATTERN = /^[a-z0-9-]+$/i;
 const INVALID_INDEX = -1;
@@ -383,6 +385,8 @@ function initApp() {
     let buttonsById = new Map();
     /** @type {{refreshSize?: Function} | null} */
     let mapController = null;
+    /** @type {{mount?: Function} | null} */
+    let soundtrackController = null;
     let activeTabId = "";
 
     /**
@@ -411,10 +415,17 @@ function initApp() {
       if (tabId === MAP_TAB_ID) {
         scheduleMapRefresh(mapController);
       }
+      if (tabId === SOUNDTRACK_TAB_ID) {
+        soundtrackController?.mount();
+      }
       logInfo(`Switched to tab "${tabId}".`);
     };
 
     buttonsById = buildTabButtons(navElement, tabs, activateTab);
+
+    if (tabs.some((tab) => tab.id === SOUNDTRACK_TAB_ID)) {
+      soundtrackController = initSoundtrack();
+    }
 
     const initialTabId = resolveTabId(
       window.location.hash,

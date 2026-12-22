@@ -143,3 +143,46 @@ export const GENERATOR_CONFIG = Object.freeze({
     dateBadge: "Date-Idee",
   }),
 });
+
+/**
+ * @typedef {Object} SoundtrackLabels
+ * @property {string} heading - Visible heading above the Spotify player.
+ * @property {string} description - Short subtitle below the soundtrack heading.
+ * @property {string} iframeTitle - Accessible title attribute for the iframe.
+ * @property {string} openLinkLabel - Label of the direct Spotify fallback link.
+ * @property {string} missingPlaylist - Message shown while playlistUrl is empty.
+ * @property {string} invalidPlaylist - Error shown if playlistUrl cannot be parsed.
+ * @property {string} playbackHint - Short note about browser login and previews.
+ * @property {string} unavailable - Error shown if required DOM elements are missing.
+ */
+
+/**
+ * @typedef {Object} SoundtrackConfig
+ * @property {string} playlistUrl - Spotify playlist URL, embed URL, or URI.
+ * @property {number} embedHeightPx - Height of the embedded Spotify player in px.
+ * @property {0 | 1 | null} theme - Optional Spotify theme (0 = dark, 1 = light, null = auto).
+ * @property {string} allowPermissions - iframe allow attribute permissions.
+ * @property {Readonly<SoundtrackLabels>} labels - Localized German UI strings.
+ */
+
+/** @type {Readonly<SoundtrackConfig>} */
+export const SOUNDTRACK_CONFIG = Object.freeze({
+  playlistUrl: "https://open.spotify.com/playlist/2cngFp0xEKvbEl0zP4gr3S?si=1f6b9dafc5a043e4",
+  embedHeightPx: 352,
+  theme: null,
+  allowPermissions:
+    "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture",
+  labels: Object.freeze({
+    heading: "Unser Soundtrack",
+    description: "Alle Songs, die mich an uns erinnern.",
+    iframeTitle: "Spotify-Playlist: Unser Soundtrack",
+    openLinkLabel: "In Spotify öffnen",
+    missingPlaylist:
+      "Hier erscheint bald unsere Spotify-Playlist. Trage die Playlist-URL in public/config/settings.js unter SOUNDTRACK_CONFIG.playlistUrl ein.",
+    invalidPlaylist:
+      "Die eingetragene Spotify-Playlist-URL konnte nicht erkannt werden. Bitte prüfe SOUNDTRACK_CONFIG.playlistUrl.",
+    playbackHint:
+      "Tipp: Ohne Spotify-Anmeldung im Browser werden Titel unter Umständen nur als Hörprobe abgespielt.",
+    unavailable: "Der Player konnte gerade nicht angezeigt werden.",
+  }),
+});

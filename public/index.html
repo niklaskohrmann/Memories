@@ -133,13 +133,40 @@
           aria-labelledby="tab-soundtrack"
           hidden
         >
-          <article class="placeholder-card">
-            <h2>Unser Soundtrack</h2>
-            <p>
-              Hier kommen unsere Spotify-Playlist und kurze Notizen zu den
-              Songs hin.
-            </p>
-          </article>
+          <div class="soundtrack-shell">
+            <header class="soundtrack-header">
+              <h2 id="soundtrack-heading">Unser Soundtrack</h2>
+              <p id="soundtrack-description">
+                Alle Songs, die mich an uns erinnern — direkt hier abspielbar.
+              </p>
+            </header>
+
+            <p
+              id="soundtrack-status"
+              class="soundtrack-status"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+
+            <div
+              id="soundtrack-player"
+              class="soundtrack-player"
+              hidden
+            ></div>
+
+            <p
+              id="soundtrack-hint"
+              class="soundtrack-hint"
+              hidden
+            ></p>
+
+            <div
+              id="soundtrack-actions"
+              class="soundtrack-actions"
+              hidden
+            ></div>
+          </div>
         </section>
       </main>
 

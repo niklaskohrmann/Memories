@@ -1,7 +1,7 @@
 /**
  * Structural tests for public/index.html.
  * Verifies required DOM anchors, privacy/meta tags, Leaflet CDN loading order,
- * map/generator/lightbox hooks, duplicate IDs, and alignment with settings.js.
+ * map/generator/soundtrack/lightbox hooks, duplicate IDs, and alignment with settings.js.
  */
 
 import assert from "node:assert/strict";
@@ -25,6 +25,12 @@ const REQUIRED_ELEMENT_IDS = Object.freeze([
   "generator-status",
   "generator-card",
   "generator-draw-btn",
+  "soundtrack-heading",
+  "soundtrack-description",
+  "soundtrack-status",
+  "soundtrack-player",
+  "soundtrack-hint",
+  "soundtrack-actions",
   "photo-lightbox",
   "app-footer",
 ]);
@@ -69,6 +75,20 @@ const GENERATOR_CARD_PATTERN =
   /<div\b[^>]*id="generator-card"[^>]*\bhidden\b[^>]*>/i;
 const GENERATOR_DRAW_BTN_PATTERN =
   /<button\b[^>]*id="generator-draw-btn"[^>]*type="button"[^>]*\bdisabled\b[^>]*>/i;
+const SOUNDTRACK_PANEL_BLOCK_PATTERN =
+  /<section\b[^>]*id="panel-soundtrack"[^>]*>([\s\S]*?)<\/section>/i;
+const SOUNDTRACK_HEADING_PATTERN =
+  /<h2\b[^>]*id="soundtrack-heading"[^>]*>/i;
+const SOUNDTRACK_DESCRIPTION_PATTERN =
+  /<p\b[^>]*id="soundtrack-description"[^>]*>/i;
+const SOUNDTRACK_STATUS_PATTERN =
+  /<p\b[^>]*id="soundtrack-status"[^>]*role="status"[^>]*\bhidden\b[^>]*>/i;
+const SOUNDTRACK_PLAYER_PATTERN =
+  /<div\b[^>]*id="soundtrack-player"[^>]*\bhidden\b[^>]*>/i;
+const SOUNDTRACK_HINT_PATTERN =
+  /<p\b[^>]*id="soundtrack-hint"[^>]*\bhidden\b[^>]*>/i;
+const SOUNDTRACK_ACTIONS_PATTERN =
+  /<div\b[^>]*id="soundtrack-actions"[^>]*\bhidden\b[^>]*>/i;
 const LIGHTBOX_PATTERN =
   /<div\b[^>]*id="photo-lightbox"[^>]*class="photo-lightbox"[^>]*\bhidden\b[^>]*>/i;
 const PANEL_TAG_PATTERN = /<section\b[^>]*\brole="tabpanel"[^>]*>/gi;
@@ -173,6 +193,17 @@ describe("public/index.html", () => {
     assert.match(generatorPanelMatch[1], GENERATOR_STATUS_PATTERN);
     assert.match(generatorPanelMatch[1], GENERATOR_CARD_PATTERN);
     assert.match(generatorPanelMatch[1], GENERATOR_DRAW_BTN_PATTERN);
+  });
+
+  it("places soundtrack header, status, player, hint, and actions inside #panel-soundtrack", () => {
+    const soundtrackPanelMatch = html.match(SOUNDTRACK_PANEL_BLOCK_PATTERN);
+    assert.ok(soundtrackPanelMatch, "Missing #panel-soundtrack section");
+    assert.match(soundtrackPanelMatch[1], SOUNDTRACK_HEADING_PATTERN);
+    assert.match(soundtrackPanelMatch[1], SOUNDTRACK_DESCRIPTION_PATTERN);
+    assert.match(soundtrackPanelMatch[1], SOUNDTRACK_STATUS_PATTERN);
+    assert.match(soundtrackPanelMatch[1], SOUNDTRACK_PLAYER_PATTERN);
+    assert.match(soundtrackPanelMatch[1], SOUNDTRACK_HINT_PATTERN);
+    assert.match(soundtrackPanelMatch[1], SOUNDTRACK_ACTIONS_PATTERN);
   });
 
   it("has no duplicate id attributes", () => {

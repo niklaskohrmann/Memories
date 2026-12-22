@@ -9,8 +9,10 @@ import {
   APP_CONFIG,
   GENERATOR_CONFIG,
   MAP_CONFIG,
+  SOUNDTRACK_CONFIG,
   TAB_ITEMS,
 } from "../public/config/settings.js";
+import { extractSpotifyPlaylistId } from "../public/js/soundtrack.js";
 
 const EXPECTED_TAB_COUNT = 3;
 const EXPECTED_TAB_IDS = Object.freeze(["map", "generator", "soundtrack"]);
@@ -54,6 +56,19 @@ const EXPECTED_GENERATOR_LABEL_KEYS = Object.freeze([
   "drawButton",
   "memoryBadge",
   "dateBadge",
+]);
+const VALID_SOUNDTRACK_THEMES = Object.freeze([null, 0, 1]);
+const MIN_EMBED_HEIGHT_PX = 152;
+const MAX_EMBED_HEIGHT_PX = 1000;
+const EXPECTED_SOUNDTRACK_LABEL_KEYS = Object.freeze([
+  "heading",
+  "description",
+  "iframeTitle",
+  "openLinkLabel",
+  "missingPlaylist",
+  "invalidPlaylist",
+  "playbackHint",
+  "unavailable",
 ]);
 const VALID_ID_PATTERN = /^[a-z0-9-]+$/i;
 const MUTATED_TITLE = "Changed title";
@@ -243,6 +258,57 @@ describe("GENERATOR_CONFIG", () => {
     }
 
     for (const [key, value] of Object.entries(GENERATOR_CONFIG.labels)) {
+      assert.equal(typeof value, "string", `Label "${key}" must be a string`);
+      assert.ok(value.trim().length > 0, `Label "${key}" must not be empty`);
+    }
+  });
+});
+
+describe("SOUNDTRACK_CONFIG", () => {
+  it("is deeply frozen and rejects mutation at runtime", () => {
+    assert.equal(Object.isFrozen(SOUNDTRACK_CONFIG), true);
+    assert.equal(Object.isFrozen(SOUNDTRACK_CONFIG.labels), true);
+
+    assert.throws(() => {
+      SOUNDTRACK_CONFIG.embedHeightPx = MUTATED_TIMEOUT;
+    }, TypeError);
+    assert.throws(() => {
+      SOUNDTRACK_CONFIG.labels.heading = MUTATED_LABEL;
+    }, TypeError);
+  });
+
+  it("defines valid playlistUrl, embedHeightPx, theme, and allowPermissions", () => {
+    assert.equal(typeof SOUNDTRACK_CONFIG.playlistUrl, "string");
+    const trimmedUrl = SOUNDTRACK_CONFIG.playlistUrl.trim();
+    if (trimmedUrl.length > 0) {
+      assert.ok(
+        extractSpotifyPlaylistId(trimmedUrl).length > 0,
+        "SOUNDTRACK_CONFIG.playlistUrl must be a valid Spotify playlist URL or URI"
+      );
+    }
+    assert.ok(
+      Number.isInteger(SOUNDTRACK_CONFIG.embedHeightPx) &&
+        SOUNDTRACK_CONFIG.embedHeightPx >= MIN_EMBED_HEIGHT_PX &&
+        SOUNDTRACK_CONFIG.embedHeightPx <= MAX_EMBED_HEIGHT_PX
+    );
+    assert.equal(
+      VALID_SOUNDTRACK_THEMES.includes(SOUNDTRACK_CONFIG.theme),
+      true
+    );
+    assert.equal(typeof SOUNDTRACK_CONFIG.allowPermissions, "string");
+    assert.ok(SOUNDTRACK_CONFIG.allowPermissions.trim().length > 0);
+  });
+
+  it("provides non-empty German UI labels for all expected soundtrack controls", () => {
+    for (const key of EXPECTED_SOUNDTRACK_LABEL_KEYS) {
+      assert.equal(
+        Object.hasOwn(SOUNDTRACK_CONFIG.labels, key),
+        true,
+        `Missing SOUNDTRACK_CONFIG.labels key "${key}"`
+      );
+    }
+
+    for (const [key, value] of Object.entries(SOUNDTRACK_CONFIG.labels)) {
       assert.equal(typeof value, "string", `Label "${key}" must be a string`);
       assert.ok(value.trim().length > 0, `Label "${key}" must not be empty`);
     }
