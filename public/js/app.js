@@ -1,14 +1,17 @@
 /**
  * Application entry point: applies global configuration, validates DOM structure,
- * builds accessible tab navigation, and syncs active tabs with the URL hash.
+ * builds accessible tab navigation, syncs active tabs with the URL hash, and
+ * boots feature modules (starting with the interactive map).
  * Pure helper functions are exported so core logic is unit-testable in Node.js.
  */
 
 import { APP_CONFIG, TAB_ITEMS } from "../config/settings.js";
+import { initMap } from "./map.js";
 
 const LOG_PREFIX = "[App]";
 const TAB_BUTTON_ID_PREFIX = "tab-";
 const HASH_PREFIX = "#";
+const MAP_TAB_ID = "map";
 const READY_STATE_LOADING = "loading";
 const VALID_TAB_ID_PATTERN = /^[a-z0-9-]+$/i;
 const INVALID_INDEX = -1;
@@ -227,6 +230,21 @@ function getRequiredElement(elementId) {
 }
 
 /**
+ * Triggers a Leaflet viewport size recalculation after the map panel is visible.
+ * @param {{refreshSize?: Function} | null} mapController - Active map controller.
+ */
+function scheduleMapRefresh(mapController) {
+  if (!mapController || typeof mapController.refreshSize !== "function") {
+    return;
+  }
+  if (typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(() => mapController.refreshSize());
+    return;
+  }
+  mapController.refreshSize();
+}
+
+/**
  * Populates document title, header, and footer strictly via textContent.
  * @param {import("../config/settings.js").AppConfig} config - Global app config.
  */
@@ -347,7 +365,7 @@ function buildTabButtons(navElement, tabs, activateTab) {
 }
 
 /**
- * Bootstraps the application safely and activates the initial tab.
+ * Bootstraps the application safely, activates the initial tab, and loads the map.
  */
 function initApp() {
   try {
@@ -361,6 +379,8 @@ function initApp() {
     const navElement = getRequiredElement(DOM_IDS.tabNav);
     /** @type {Map<string, HTMLButtonElement>} */
     let buttonsById = new Map();
+    /** @type {{refreshSize?: Function} | null} */
+    let mapController = null;
     let activeTabId = "";
 
     /**
@@ -386,6 +406,9 @@ function initApp() {
       if (updateHash && window.location.hash !== targetHash) {
         window.location.hash = tabId;
       }
+      if (tabId === MAP_TAB_ID) {
+        scheduleMapRefresh(mapController);
+      }
       logInfo(`Switched to tab "${tabId}".`);
     };
 
@@ -408,6 +431,19 @@ function initApp() {
         activateTab(nextTabId, false);
       }
     });
+
+    if (tabs.some((tab) => tab.id === MAP_TAB_ID)) {
+      initMap()
+        .then((controller) => {
+          mapController = controller;
+          if (activeTabId === MAP_TAB_ID) {
+            scheduleMapRefresh(mapController);
+          }
+        })
+        .catch((error) => {
+          logError("Map initialization failed unexpectedly.", error);
+        });
+    }
 
     logInfo("Application initialized.", {
       tabs: tabs.map((tab) => tab.id),

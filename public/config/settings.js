@@ -34,4 +34,68 @@ export const APP_CONFIG = Object.freeze({
   footerText: "Frohe Weihnachten — nur für dich und mich.",
   defaultTab: "map",
   enableDebugLogging: true,
+  
+});
+
+/**
+ * @typedef {Object} MapLabels
+ * @property {string} loading - Status text shown while places.json loads.
+ * @property {string} empty - Message displayed when no places are configured yet.
+ * @property {string} unavailable - Message shown if Leaflet failed to load.
+ * @property {string} imageError - Fallback message if a photo cannot be loaded.
+ * @property {string} openGalleryHint - Hint label shown on clickable preview photos.
+ * @property {string} singlePhotoLabel - Label for places with exactly one photo.
+ * @property {string} photoCountSuffix - Suffix appended to multi-photo counts.
+ * @property {string} photoCountSeparator - Separator between current index and total.
+ * @property {string} closeGallery - Accessible label for the lightbox close button.
+ * @property {string} previousPhoto - Accessible label for the previous-photo button.
+ * @property {string} nextPhoto - Accessible label for the next-photo button.
+ */
+
+/**
+ * @typedef {Object} MapConfig
+ * @property {string} placesDataUrl - Relative URL to the places JSON dataset.
+ * @property {string} tileUrl - OpenStreetMap tile URL template.
+ * @property {string} attributionText - Visible map attribution label.
+ * @property {string} attributionUrl - Attribution link target URL.
+ * @property {readonly [number, number]} defaultCenter - Fallback [lat, lng] center.
+ * @property {number} defaultZoom - Initial zoom level when no places exist.
+ * @property {number} singlePlaceZoom - Zoom level when exactly one place exists.
+ * @property {number} maxFitZoom - Maximum auto-zoom applied by fitBounds.
+ * @property {number} fitBoundsPaddingPx - Viewport padding in pixels around pins.
+ * @property {number} minZoom - Minimum allowed map zoom level.
+ * @property {number} maxZoom - Maximum allowed map zoom level.
+ * @property {number} loadingTimeoutMs - Fetch timeout for places.json in ms.
+ * @property {Readonly<MapLabels>} labels - Localized German UI strings.
+ */
+
+/** @type {Readonly<MapConfig>} */
+export const MAP_CONFIG = Object.freeze({
+  placesDataUrl: "./data/places.json",
+  tileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attributionText: "© OpenStreetMap-Mitwirkende",
+  attributionUrl: "https://www.openstreetmap.org/copyright",
+  defaultCenter: Object.freeze([51.1657, 10.4515]),
+  defaultZoom: 5,
+  singlePlaceZoom: 13,
+  maxFitZoom: 14,
+  fitBoundsPaddingPx: 40,
+  minZoom: 2,
+  maxZoom: 18,
+  loadingTimeoutMs: 8000,
+  labels: Object.freeze({
+    loading: "Karte wird geladen...",
+    empty:
+      "Noch keine Orte eingetragen. Sobald du places.json befüllst, erscheinen hier eure Pins.",
+    unavailable:
+      "Die Kartenbibliothek konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und lade die Seite neu.",
+    imageError: "Foto konnte nicht geladen werden.",
+    openGalleryHint: "Klicken für alle Fotos",
+    singlePhotoLabel: "1 Foto",
+    photoCountSuffix: " Fotos",
+    photoCountSeparator: " / ",
+    closeGallery: "Galerie schließen",
+    previousPhoto: "Vorheriges Foto",
+    nextPhoto: "Nächstes Foto",
+  }),
 });

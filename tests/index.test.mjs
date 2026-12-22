@@ -1,7 +1,7 @@
 /**
  * Structural tests for public/index.html.
- * Verifies required DOM anchors, privacy/meta tags, asset references,
- * duplicate IDs, and exact alignment with public/config/settings.js.
+ * Verifies required DOM anchors, privacy/meta tags, Leaflet CDN loading order,
+ * map/lightbox hooks, duplicate IDs, and exact alignment with settings.js.
  */
 
 import assert from "node:assert/strict";
@@ -19,11 +19,16 @@ const REQUIRED_ELEMENT_IDS = Object.freeze([
   "app-subtitle",
   "error-banner",
   "tab-nav",
+  "map-status",
+  "map-canvas",
+  "photo-lightbox",
   "app-footer",
 ]);
 
 const EXPECTED_PANEL_ID_PREFIX = "panel-";
 const EXPECTED_LABEL_ID_PREFIX = "tab-";
+const LEAFLET_SCRIPT_SUBSTRING = "leaflet.js";
+const APP_SCRIPT_SUBSTRING = "./js/app.js";
 
 const LANG_ATTR_PATTERN = /<html\s+lang="de">/i;
 const CHARSET_META_PATTERN = /<meta\s+charset="UTF-8"\s*\/?>/i;
@@ -35,11 +40,23 @@ const STYLESHEET_TAG_PATTERN =
   /<link\s+rel="stylesheet"\s+href="\.\/css\/style\.css"\s*\/?>/i;
 const SCRIPT_TAG_PATTERN =
   /<script\s+type="module"\s+src="\.\/js\/app\.js"\s*><\/script>/i;
+const LEAFLET_CSS_PATTERN =
+  /<link\b[^>]*rel="stylesheet"[^>]*href="https:\/\/unpkg\.com\/leaflet@1\.9\.4\/dist\/leaflet\.css"[^>]*integrity="sha256-[^"]+"[^>]*crossorigin=""[^>]*\/?>/i;
+const LEAFLET_JS_PATTERN =
+  /<script\b[^>]*src="https:\/\/unpkg\.com\/leaflet@1\.9\.4\/dist\/leaflet\.js"[^>]*integrity="sha256-[^"]+"[^>]*crossorigin=""[^>]*\bdefer\b[^>]*><\/script>/i;
 const NOSCRIPT_PATTERN = /<noscript>[\s\S]*?<\/noscript>/i;
 const TAB_NAV_PATTERN =
   /<nav\b[^>]*id="tab-nav"[^>]*role="tablist"[^>]*>/i;
 const ERROR_BANNER_PATTERN =
   /<div\b[^>]*id="error-banner"[^>]*role="alert"[^>]*\bhidden\b[^>]*>/i;
+const MAP_PANEL_BLOCK_PATTERN =
+  /<section\b[^>]*id="panel-map"[^>]*>([\s\S]*?)<\/section>/i;
+const MAP_STATUS_PATTERN =
+  /<p\b[^>]*id="map-status"[^>]*role="status"[^>]*\bhidden\b[^>]*>/i;
+const MAP_CANVAS_PATTERN =
+  /<div\b[^>]*id="map-canvas"[^>]*class="map-canvas"[^>]*>/i;
+const LIGHTBOX_PATTERN =
+  /<div\b[^>]*id="photo-lightbox"[^>]*class="photo-lightbox"[^>]*\bhidden\b[^>]*>/i;
 const PANEL_TAG_PATTERN = /<section\b[^>]*\brole="tabpanel"[^>]*>/gi;
 const ID_ATTR_PATTERN = /(?:^|\s)id="([^"]+)"/gi;
 const DATA_PANEL_PATTERN = /(?:^|\s)data-panel="([^"]+)"/i;
@@ -109,6 +126,15 @@ describe("public/index.html", () => {
     assert.match(html, SCRIPT_TAG_PATTERN);
   });
 
+  it("loads Leaflet 1.9.4 CDN CSS and deferred JS before app.js with SRI attributes", () => {
+    assert.match(html, LEAFLET_CSS_PATTERN);
+    assert.match(html, LEAFLET_JS_PATTERN);
+
+    const leafletPos = html.indexOf(LEAFLET_SCRIPT_SUBSTRING);
+    const appPos = html.indexOf(APP_SCRIPT_SUBSTRING);
+    assert.ok(leafletPos > -1 && appPos > leafletPos);
+  });
+
   it("contains all required DOM anchors and accessible container roles", () => {
     const ids = new Set(extractAllIds(html));
     for (const requiredId of REQUIRED_ELEMENT_IDS) {
@@ -116,6 +142,14 @@ describe("public/index.html", () => {
     }
     assert.match(html, TAB_NAV_PATTERN);
     assert.match(html, ERROR_BANNER_PATTERN);
+  });
+
+  it("places map status and canvas inside #panel-map and keeps lightbox hidden initially", () => {
+    const mapPanelMatch = html.match(MAP_PANEL_BLOCK_PATTERN);
+    assert.ok(mapPanelMatch, "Missing #panel-map section");
+    assert.match(mapPanelMatch[1], MAP_STATUS_PATTERN);
+    assert.match(mapPanelMatch[1], MAP_CANVAS_PATTERN);
+    assert.match(html, LIGHTBOX_PATTERN);
   });
 
   it("has no duplicate id attributes", () => {

@@ -18,3 +18,7 @@ node_modules/
 
 # Cloudflare local state
 .wrangler/
+
+# Local Python virtualenv and raw original photos (never commit originals)
+.venv/
+raw_photos/

@@ -5,7 +5,11 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { APP_CONFIG, TAB_ITEMS } from "../public/config/settings.js";
+import {
+  APP_CONFIG,
+  MAP_CONFIG,
+  TAB_ITEMS,
+} from "../public/config/settings.js";
 
 const EXPECTED_TAB_COUNT = 4;
 const EXPECTED_TAB_IDS = Object.freeze([
@@ -13,6 +17,32 @@ const EXPECTED_TAB_IDS = Object.freeze([
   "generator",
   "soundtrack",
   "quiz",
+]);
+const EXPECTED_CENTER_LENGTH = 2;
+const MIN_LATITUDE = -90;
+const MAX_LATITUDE = 90;
+const MIN_LONGITUDE = -180;
+const MAX_LONGITUDE = 180;
+const MIN_ALLOWED_ZOOM = 0;
+const RELATIVE_PREFIX = "./";
+const JSON_SUFFIX = ".json";
+const HTTPS_PREFIX = "https://";
+const TILE_PLACEHOLDERS = Object.freeze(["{z}", "{x}", "{y}"]);
+const MUTATED_ZOOM = 99;
+const MUTATED_COORD = 0;
+const MUTATED_LABEL = "Geändert";
+const EXPECTED_MAP_LABEL_KEYS = Object.freeze([
+  "loading",
+  "empty",
+  "unavailable",
+  "imageError",
+  "openGalleryHint",
+  "singlePhotoLabel",
+  "photoCountSuffix",
+  "photoCountSeparator",
+  "closeGallery",
+  "previousPhoto",
+  "nextPhoto",
 ]);
 const VALID_ID_PATTERN = /^[a-z0-9-]+$/i;
 const MUTATED_TITLE = "Changed title";
@@ -73,5 +103,87 @@ describe("APP_CONFIG", () => {
     assert.throws(() => {
       TAB_ITEMS.push(EXTRA_TAB);
     }, TypeError);
+  });
+});
+
+describe("MAP_CONFIG", () => {
+  it("is deeply frozen and rejects mutation at runtime", () => {
+    assert.equal(Object.isFrozen(MAP_CONFIG), true);
+    assert.equal(Object.isFrozen(MAP_CONFIG.defaultCenter), true);
+    assert.equal(Object.isFrozen(MAP_CONFIG.labels), true);
+
+    assert.throws(() => {
+      MAP_CONFIG.defaultZoom = MUTATED_ZOOM;
+    }, TypeError);
+    assert.throws(() => {
+      MAP_CONFIG.defaultCenter[0] = MUTATED_COORD;
+    }, TypeError);
+    assert.throws(() => {
+      MAP_CONFIG.labels.loading = MUTATED_LABEL;
+    }, TypeError);
+  });
+
+  it("defines valid data, tile, and attribution URLs", () => {
+    assert.equal(MAP_CONFIG.placesDataUrl.startsWith(RELATIVE_PREFIX), true);
+    assert.equal(MAP_CONFIG.placesDataUrl.endsWith(JSON_SUFFIX), true);
+    assert.equal(MAP_CONFIG.tileUrl.startsWith(HTTPS_PREFIX), true);
+    for (const placeholder of TILE_PLACEHOLDERS) {
+      assert.equal(
+        MAP_CONFIG.tileUrl.includes(placeholder),
+        true,
+        `Missing tile URL placeholder "${placeholder}"`
+      );
+    }
+    assert.equal(MAP_CONFIG.attributionUrl.startsWith(HTTPS_PREFIX), true);
+    assert.ok(MAP_CONFIG.attributionText.trim().length > 0);
+  });
+
+  it("defines valid default coordinates, zoom bounds, and numeric settings", () => {
+    assert.equal(Array.isArray(MAP_CONFIG.defaultCenter), true);
+    assert.equal(MAP_CONFIG.defaultCenter.length, EXPECTED_CENTER_LENGTH);
+    const [lat, lng] = MAP_CONFIG.defaultCenter;
+    assert.ok(Number.isFinite(lat) && lat >= MIN_LATITUDE && lat <= MAX_LATITUDE);
+    assert.ok(
+      Number.isFinite(lng) && lng >= MIN_LONGITUDE && lng <= MAX_LONGITUDE
+    );
+
+    assert.ok(
+      Number.isFinite(MAP_CONFIG.minZoom) &&
+        MAP_CONFIG.minZoom >= MIN_ALLOWED_ZOOM
+    );
+    assert.ok(Number.isFinite(MAP_CONFIG.maxZoom));
+    assert.ok(Number.isFinite(MAP_CONFIG.defaultZoom));
+    assert.ok(Number.isFinite(MAP_CONFIG.singlePlaceZoom));
+    assert.ok(Number.isFinite(MAP_CONFIG.maxFitZoom));
+
+    assert.ok(MAP_CONFIG.minZoom <= MAP_CONFIG.defaultZoom);
+    assert.ok(MAP_CONFIG.defaultZoom <= MAP_CONFIG.maxZoom);
+    assert.ok(MAP_CONFIG.minZoom <= MAP_CONFIG.singlePlaceZoom);
+    assert.ok(MAP_CONFIG.singlePlaceZoom <= MAP_CONFIG.maxZoom);
+    assert.ok(MAP_CONFIG.minZoom <= MAP_CONFIG.maxFitZoom);
+    assert.ok(MAP_CONFIG.maxFitZoom <= MAP_CONFIG.maxZoom);
+    assert.ok(
+      Number.isFinite(MAP_CONFIG.fitBoundsPaddingPx) &&
+        MAP_CONFIG.fitBoundsPaddingPx > 0
+    );
+    assert.ok(
+      Number.isFinite(MAP_CONFIG.loadingTimeoutMs) &&
+        MAP_CONFIG.loadingTimeoutMs > 0
+    );
+  });
+
+  it("provides non-empty German UI labels for all expected map and gallery controls", () => {
+    for (const key of EXPECTED_MAP_LABEL_KEYS) {
+      assert.equal(
+        Object.hasOwn(MAP_CONFIG.labels, key),
+        true,
+        `Missing MAP_CONFIG.labels key "${key}"`
+      );
+    }
+
+    for (const [key, value] of Object.entries(MAP_CONFIG.labels)) {
+      assert.equal(typeof value, "string", `Label "${key}" must be a string`);
+      assert.ok(value.trim().length > 0, `Label "${key}" must not be empty`);
+    }
   });
 });

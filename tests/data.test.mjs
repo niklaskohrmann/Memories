@@ -129,22 +129,33 @@ describe("public/data/*.json", () => {
         assert.equal(result.ok, true, result.error ?? "Validation failed.");
 
         for (const item of result.items) {
-          if (!item.image) {
-            continue;
+          /** @type {Set<string>} */
+          const imagePaths = new Set();
+          if (item.image) {
+            imagePaths.add(item.image);
           }
-          const { absolutePath, staysInsidePublic } = resolvePublicAsset(
-            item.image
-          );
-          assert.equal(
-            staysInsidePublic,
-            true,
-            `Image path escapes public/: ${item.image}`
-          );
-          assert.equal(
-            existsSync(absolutePath),
-            true,
-            `Missing image file for "${item.id}": ${item.image}`
-          );
+          if (Array.isArray(item.images)) {
+            for (const galleryPath of item.images) {
+              if (galleryPath) {
+                imagePaths.add(galleryPath);
+              }
+            }
+          }
+
+          for (const imagePath of imagePaths) {
+            const { absolutePath, staysInsidePublic } =
+              resolvePublicAsset(imagePath);
+            assert.equal(
+              staysInsidePublic,
+              true,
+              `Image path escapes public/: ${imagePath}`
+            );
+            assert.equal(
+              existsSync(absolutePath),
+              true,
+              `Missing image file for "${item.id}": ${imagePath}`
+            );
+          }
         }
       });
     }

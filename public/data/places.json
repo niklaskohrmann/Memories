@@ -1,5 +1,126 @@
 [
   {
+    "id": "place-2024-10-12-cf0490",
+    "title": "Ort 1 (2024-10-12)",
+    "lat": 60.161244,
+    "lng": 24.924064,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2024-10-12",
+    "image": "./assets/images/img-6927-cf0490bb.webp",
+    "images": [
+      "./assets/images/img-6927-cf0490bb.webp"
+    ]
+  },
+  {
+    "id": "place-2025-02-06-e709a8",
+    "title": "Ort 2 (2025-02-06)",
+    "lat": 41.008464,
+    "lng": 28.979975,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2025-02-06",
+    "image": "./assets/images/img-8674-e709a8fd.webp",
+    "images": [
+      "./assets/images/img-8674-e709a8fd.webp"
+    ]
+  },
+  {
+    "id": "place-2025-08-22-920358",
+    "title": "Ort 3 (2025-08-22)",
+    "lat": 52.454642,
+    "lng": 13.459,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2025-08-22",
+    "image": "./assets/images/img-2047-92035804.webp",
+    "images": [
+      "./assets/images/img-2047-92035804.webp",
+      "./assets/images/img-0373-ee63651a.webp"
+    ]
+  },
+  {
+    "id": "place-2025-09-14-a334f5",
+    "title": "Ort 5 (2025-09-14)",
+    "lat": -7.706931,
+    "lng": 110.351484,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2025-09-14",
+    "image": "./assets/images/img-1042-a334f5a8.webp",
+    "images": [
+      "./assets/images/img-1042-a334f5a8.webp",
+      "./assets/images/img-1089-d0919e1c.webp",
+      "./assets/images/img-1227-b01907ae.webp",
+      "./assets/images/img-1287-3d6841d1.webp",
+      "./assets/images/img-1320-dc2ae8c2.webp"
+    ]
+  },
+  {
+    "id": "place-2025-09-16-07c803",
+    "title": "Ort 9 (2025-09-16)",
+    "lat": -8.074546,
+    "lng": 112.935568,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2025-09-16",
+    "image": "./assets/images/img-1380-8d3a2ef3.webp",
+    "images": [
+      "./assets/images/img-1380-8d3a2ef3.webp",
+      "./assets/images/img-2552-a6261174.webp",
+      "./assets/images/img-1661-726a60c9.webp",
+      "./assets/images/img-1699-2ad8f934.webp"
+    ]
+  },
+  {
+    "id": "place-2025-09-20-6cc521",
+    "title": "Ort 12 (2025-09-20)",
+    "lat": -8.741349,
+    "lng": 116.394207,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2025-09-20",
+    "image": "./assets/images/img-1821-6cc521bb.webp",
+    "images": [
+      "./assets/images/img-1821-6cc521bb.webp",
+      "./assets/images/img-2182-38d625b4.webp"
+    ]
+  },
+  {
+    "id": "place-2026-09-16-d8f026",
+    "title": "Ort 14 (2026-09-16)",
+    "lat": 45.693569,
+    "lng": 10.09245,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2026-09-16",
+    "image": "./assets/images/img-0409-d8f02660.webp",
+    "images": [
+      "./assets/images/img-0409-d8f02660.webp"
+    ]
+  },
+  {
+    "id": "place-2026-09-18-ea90a5",
+    "title": "Ort 15 (2026-09-18)",
+    "lat": 45.465631,
+    "lng": 9.190089,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2026-09-18",
+    "image": "./assets/images/img-9819-ea90a506.webp",
+    "images": [
+      "./assets/images/img-9819-ea90a506.webp"
+    ]
+  },
+  {
+    "id": "place-2026-09-21-b13ce0",
+    "title": "Ort 16 (2026-09-21)",
+    "lat": 48.100827,
+    "lng": 11.430379,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2026-09-21",
+    "image": "./assets/images/img-9840-b13ce0cf.webp",
+    "images": [
+      "./assets/images/img-9840-b13ce0cf.webp",
+      "./assets/images/img-9854-ca88bf93.webp",
+      "./assets/images/img-9865-b8e2f128.webp",
+      "./assets/images/img-8274-cb40a2f0.webp",
+      "./assets/images/img-9882-1fd92514.webp"
+    ]
+  },
+  {
     "id": "lieblingscafe",
     "title": "Unser Lieblingscafé",
     "lat": 51.3397,
