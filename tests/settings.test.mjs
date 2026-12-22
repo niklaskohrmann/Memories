@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   APP_CONFIG,
+  GENERATOR_CONFIG,
   MAP_CONFIG,
   TAB_ITEMS,
 } from "../public/config/settings.js";
@@ -31,6 +32,7 @@ const TILE_PLACEHOLDERS = Object.freeze(["{z}", "{x}", "{y}"]);
 const MUTATED_ZOOM = 99;
 const MUTATED_COORD = 0;
 const MUTATED_LABEL = "Geändert";
+const MUTATED_TIMEOUT = 1;
 const EXPECTED_MAP_LABEL_KEYS = Object.freeze([
   "loading",
   "empty",
@@ -43,6 +45,20 @@ const EXPECTED_MAP_LABEL_KEYS = Object.freeze([
   "closeGallery",
   "previousPhoto",
   "nextPhoto",
+]);
+const VALID_GENERATOR_MODES = Object.freeze(["all", "memory", "date"]);
+const EXPECTED_GENERATOR_LABEL_KEYS = Object.freeze([
+  "loading",
+  "empty",
+  "emptyCategory",
+  "loadError",
+  "imageError",
+  "filterAll",
+  "filterMemory",
+  "filterDate",
+  "drawButton",
+  "memoryBadge",
+  "dateBadge",
 ]);
 const VALID_ID_PATTERN = /^[a-z0-9-]+$/i;
 const MUTATED_TITLE = "Changed title";
@@ -182,6 +198,56 @@ describe("MAP_CONFIG", () => {
     }
 
     for (const [key, value] of Object.entries(MAP_CONFIG.labels)) {
+      assert.equal(typeof value, "string", `Label "${key}" must be a string`);
+      assert.ok(value.trim().length > 0, `Label "${key}" must not be empty`);
+    }
+  });
+});
+
+describe("GENERATOR_CONFIG", () => {
+  it("is deeply frozen and rejects mutation at runtime", () => {
+    assert.equal(Object.isFrozen(GENERATOR_CONFIG), true);
+    assert.equal(Object.isFrozen(GENERATOR_CONFIG.labels), true);
+
+    assert.throws(() => {
+      GENERATOR_CONFIG.loadingTimeoutMs = MUTATED_TIMEOUT;
+    }, TypeError);
+    assert.throws(() => {
+      GENERATOR_CONFIG.labels.loading = MUTATED_LABEL;
+    }, TypeError);
+  });
+
+  it("defines valid data URL, timeout, defaultMode, and locale", () => {
+    assert.equal(
+      GENERATOR_CONFIG.memoriesDataUrl.startsWith(RELATIVE_PREFIX),
+      true
+    );
+    assert.equal(
+      GENERATOR_CONFIG.memoriesDataUrl.endsWith(JSON_SUFFIX),
+      true
+    );
+    assert.ok(
+      Number.isFinite(GENERATOR_CONFIG.loadingTimeoutMs) &&
+        GENERATOR_CONFIG.loadingTimeoutMs > 0
+    );
+    assert.equal(
+      VALID_GENERATOR_MODES.includes(GENERATOR_CONFIG.defaultMode),
+      true
+    );
+    assert.equal(typeof GENERATOR_CONFIG.locale, "string");
+    assert.ok(GENERATOR_CONFIG.locale.trim().length > 0);
+  });
+
+  it("provides non-empty German UI labels for all expected generator controls", () => {
+    for (const key of EXPECTED_GENERATOR_LABEL_KEYS) {
+      assert.equal(
+        Object.hasOwn(GENERATOR_CONFIG.labels, key),
+        true,
+        `Missing GENERATOR_CONFIG.labels key "${key}"`
+      );
+    }
+
+    for (const [key, value] of Object.entries(GENERATOR_CONFIG.labels)) {
       assert.equal(typeof value, "string", `Label "${key}" must be a string`);
       assert.ok(value.trim().length > 0, `Label "${key}" must not be empty`);
     }

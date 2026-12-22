@@ -1,7 +1,7 @@
 /**
  * Structural tests for public/index.html.
  * Verifies required DOM anchors, privacy/meta tags, Leaflet CDN loading order,
- * map/lightbox hooks, duplicate IDs, and exact alignment with settings.js.
+ * map/generator/lightbox hooks, duplicate IDs, and alignment with settings.js.
  */
 
 import assert from "node:assert/strict";
@@ -21,6 +21,10 @@ const REQUIRED_ELEMENT_IDS = Object.freeze([
   "tab-nav",
   "map-status",
   "map-canvas",
+  "generator-filters",
+  "generator-status",
+  "generator-card",
+  "generator-draw-btn",
   "photo-lightbox",
   "app-footer",
 ]);
@@ -55,6 +59,16 @@ const MAP_STATUS_PATTERN =
   /<p\b[^>]*id="map-status"[^>]*role="status"[^>]*\bhidden\b[^>]*>/i;
 const MAP_CANVAS_PATTERN =
   /<div\b[^>]*id="map-canvas"[^>]*class="map-canvas"[^>]*>/i;
+const GENERATOR_PANEL_BLOCK_PATTERN =
+  /<section\b[^>]*id="panel-generator"[^>]*>([\s\S]*?)<\/section>/i;
+const GENERATOR_FILTERS_PATTERN =
+  /<div\b[^>]*id="generator-filters"[^>]*role="group"[^>]*>/i;
+const GENERATOR_STATUS_PATTERN =
+  /<p\b[^>]*id="generator-status"[^>]*role="status"[^>]*\bhidden\b[^>]*>/i;
+const GENERATOR_CARD_PATTERN =
+  /<div\b[^>]*id="generator-card"[^>]*\bhidden\b[^>]*>/i;
+const GENERATOR_DRAW_BTN_PATTERN =
+  /<button\b[^>]*id="generator-draw-btn"[^>]*type="button"[^>]*\bdisabled\b[^>]*>/i;
 const LIGHTBOX_PATTERN =
   /<div\b[^>]*id="photo-lightbox"[^>]*class="photo-lightbox"[^>]*\bhidden\b[^>]*>/i;
 const PANEL_TAG_PATTERN = /<section\b[^>]*\brole="tabpanel"[^>]*>/gi;
@@ -150,6 +164,15 @@ describe("public/index.html", () => {
     assert.match(mapPanelMatch[1], MAP_STATUS_PATTERN);
     assert.match(mapPanelMatch[1], MAP_CANVAS_PATTERN);
     assert.match(html, LIGHTBOX_PATTERN);
+  });
+
+  it("places generator controls and card inside #panel-generator in initial state", () => {
+    const generatorPanelMatch = html.match(GENERATOR_PANEL_BLOCK_PATTERN);
+    assert.ok(generatorPanelMatch, "Missing #panel-generator section");
+    assert.match(generatorPanelMatch[1], GENERATOR_FILTERS_PATTERN);
+    assert.match(generatorPanelMatch[1], GENERATOR_STATUS_PATTERN);
+    assert.match(generatorPanelMatch[1], GENERATOR_CARD_PATTERN);
+    assert.match(generatorPanelMatch[1], GENERATOR_DRAW_BTN_PATTERN);
   });
 
   it("has no duplicate id attributes", () => {

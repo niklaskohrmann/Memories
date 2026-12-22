@@ -81,13 +81,48 @@
           aria-labelledby="tab-generator"
           hidden
         >
-          <article class="placeholder-card">
-            <h2>Weißt du noch&hellip;?</h2>
-            <p>
-              Hier zieht bald der Zufallsgenerator gemeinsame Erinnerungen und
-              Ideen für unser nächstes Date.
-            </p>
-          </article>
+          <div class="generator-shell">
+            <header class="generator-header">
+              <h2>Weißt du noch&hellip;?</h2>
+              <p>
+                Zieh dir eine gemeinsame Erinnerung oder eine Idee für unser
+                nächstes Date.
+              </p>
+            </header>
+
+            <div
+              id="generator-filters"
+              class="generator-filters"
+              role="group"
+              aria-label="Kategorie wählen"
+            ></div>
+
+            <p
+              id="generator-status"
+              class="generator-status"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+
+            <div
+              id="generator-card"
+              class="generator-card"
+              aria-live="polite"
+              hidden
+            ></div>
+
+            <div class="generator-actions">
+              <button
+                id="generator-draw-btn"
+                class="generator-draw-btn"
+                type="button"
+                disabled
+              >
+                Noch einen Moment
+              </button>
+            </div>
+          </div>
         </section>
 
         <section

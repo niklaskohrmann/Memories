@@ -7,6 +7,7 @@
   --color-text: #2a2420;
   --color-text-muted: #655a52;
   --color-accent: #9e4731;
+  --color-accent-hover: #833926;
   --color-accent-contrast: #ffffff;
   --color-border: #e5dbd0;
   --color-error-bg: #fceae6;
@@ -16,6 +17,10 @@
   --color-overlay-control: rgba(255, 255, 255, 0.16);
   --color-overlay-control-hover: rgba(255, 255, 255, 0.28);
   --color-badge-bg: rgba(42, 36, 32, 0.82);
+  --color-badge-memory-bg: #f6e7e2;
+  --color-badge-memory-text: #833926;
+  --color-badge-date-bg: #eae9e1;
+  --color-badge-date-text: #464e39;
   --color-popup-close-bg: rgba(255, 255, 255, 0.92);
   --color-popup-close-text: #2a2420;
   --color-map-placeholder: #ebe3d8;
@@ -372,6 +377,223 @@ body.lightbox-open {
   color: var(--color-accent);
 }
 
+/* Random memory & date-idea generator */
+.generator-shell {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.generator-header {
+  text-align: center;
+}
+
+.generator-header h2 {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  color: var(--color-text);
+}
+
+.generator-header p {
+  margin: 0 auto;
+  max-width: 46ch;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  overflow-wrap: break-word;
+}
+
+.generator-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+
+.generator-filter-btn {
+  appearance: none;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.generator-filter-btn:hover:not(:disabled) {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-color: var(--color-text-muted);
+}
+
+.generator-filter-btn[aria-pressed="true"] {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  box-shadow: var(--shadow-accent);
+}
+
+.generator-filter-btn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-text);
+  outline-offset: var(--focus-ring-width);
+}
+
+.generator-filter-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.generator-status {
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.generator-status.is-error {
+  background-color: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  color: var(--color-error-text);
+}
+
+.generator-card {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.generator-card-inner {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  animation: panelFadeIn var(--animation-panel);
+}
+
+.generator-media {
+  background-color: var(--color-surface-muted);
+}
+
+.generator-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 380px;
+  object-fit: cover;
+}
+
+.generator-image-error {
+  margin: 0;
+  padding: var(--space-md) var(--space-sm);
+  background-color: var(--color-error-bg);
+  color: var(--color-error-text);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.generator-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md) 0;
+}
+
+.generator-badge {
+  display: inline-block;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.generator-badge--memory {
+  background-color: var(--color-badge-memory-bg);
+  color: var(--color-badge-memory-text);
+}
+
+.generator-badge--date {
+  background-color: var(--color-badge-date-bg);
+  color: var(--color-badge-date-text);
+}
+
+.generator-date {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.generator-text {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  font-family: var(--font-serif);
+  font-size: clamp(1.08rem, 2.5vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--color-text);
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.generator-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.generator-draw-btn {
+  appearance: none;
+  border: none;
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 600;
+  padding: 0.75rem 1.65rem;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-accent);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.generator-draw-btn:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+.generator-draw-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.generator-draw-btn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-text);
+  outline-offset: var(--focus-ring-width);
+}
+
+.generator-draw-btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
 /* Shared photo gallery lightbox */
 .photo-lightbox {
   position: fixed;
@@ -523,12 +745,15 @@ body.lightbox-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .generator-card-inner {
     animation: none;
   }
 
   .tab-btn,
   .map-popup-media-btn,
+  .generator-filter-btn,
+  .generator-draw-btn,
   .lightbox-close,
   .lightbox-nav {
     transition: none;

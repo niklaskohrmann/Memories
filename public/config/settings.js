@@ -34,7 +34,6 @@ export const APP_CONFIG = Object.freeze({
   footerText: "Frohe Weihnachten — nur für dich und mich.",
   defaultTab: "map",
   enableDebugLogging: true,
-  
 });
 
 /**
@@ -97,5 +96,51 @@ export const MAP_CONFIG = Object.freeze({
     closeGallery: "Galerie schließen",
     previousPhoto: "Vorheriges Foto",
     nextPhoto: "Nächstes Foto",
+  }),
+});
+
+/**
+ * @typedef {Object} GeneratorLabels
+ * @property {string} loading - Status text shown while memories.json loads.
+ * @property {string} empty - Message displayed when no entries exist yet.
+ * @property {string} emptyCategory - Message shown when a selected category is empty.
+ * @property {string} loadError - Fallback message when loading fails.
+ * @property {string} imageError - Fallback message if an entry photo cannot be loaded.
+ * @property {string} filterAll - Filter label for all entries.
+ * @property {string} filterMemory - Filter label for memory entries.
+ * @property {string} filterDate - Filter label for date-idea entries.
+ * @property {string} drawButton - Label of the random draw button.
+ * @property {string} memoryBadge - Badge label for memory entries.
+ * @property {string} dateBadge - Badge label for date-idea entries.
+ */
+
+/**
+ * @typedef {Object} GeneratorConfig
+ * @property {string} memoriesDataUrl - Relative URL to the memories JSON dataset.
+ * @property {number} loadingTimeoutMs - Fetch timeout for memories.json in ms.
+ * @property {string} defaultMode - Initial filter mode ("all", "memory", or "date").
+ * @property {string} locale - BCP 47 locale tag used to format ISO dates.
+ * @property {Readonly<GeneratorLabels>} labels - Localized German UI strings.
+ */
+
+/** @type {Readonly<GeneratorConfig>} */
+export const GENERATOR_CONFIG = Object.freeze({
+  memoriesDataUrl: "./data/memories.json",
+  loadingTimeoutMs: 8000,
+  defaultMode: "all",
+  locale: "de-DE",
+  labels: Object.freeze({
+    loading: "Momente werden geladen...",
+    empty:
+      "Noch keine Erinnerungen oder Date-Ideen eingetragen. Sobald du memories.json befüllst, erscheinen sie hier.",
+    emptyCategory: "In dieser Kategorie ist noch nichts eingetragen.",
+    loadError: "Die Momente konnten gerade nicht geladen werden.",
+    imageError: "Foto konnte nicht geladen werden.",
+    filterAll: "Alle",
+    filterMemory: "Erinnerungen",
+    filterDate: "Date-Ideen",
+    drawButton: "Noch einen Moment",
+    memoryBadge: "Erinnerung",
+    dateBadge: "Date-Idee",
   }),
 });

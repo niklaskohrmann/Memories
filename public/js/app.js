@@ -1,17 +1,19 @@
 /**
  * Application entry point: applies global configuration, validates DOM structure,
  * builds accessible tab navigation, syncs active tabs with the URL hash, and
- * boots feature modules (starting with the interactive map).
+ * boots feature modules (interactive map and random memory generator).
  * Pure helper functions are exported so core logic is unit-testable in Node.js.
  */
 
 import { APP_CONFIG, TAB_ITEMS } from "../config/settings.js";
+import { initGenerator } from "./generator.js";
 import { initMap } from "./map.js";
 
 const LOG_PREFIX = "[App]";
 const TAB_BUTTON_ID_PREFIX = "tab-";
 const HASH_PREFIX = "#";
 const MAP_TAB_ID = "map";
+const GENERATOR_TAB_ID = "generator";
 const READY_STATE_LOADING = "loading";
 const VALID_TAB_ID_PATTERN = /^[a-z0-9-]+$/i;
 const INVALID_INDEX = -1;
@@ -365,7 +367,7 @@ function buildTabButtons(navElement, tabs, activateTab) {
 }
 
 /**
- * Bootstraps the application safely, activates the initial tab, and loads the map.
+ * Bootstraps the application safely, activates the initial tab, and loads features.
  */
 function initApp() {
   try {
@@ -443,6 +445,12 @@ function initApp() {
         .catch((error) => {
           logError("Map initialization failed unexpectedly.", error);
         });
+    }
+
+    if (tabs.some((tab) => tab.id === GENERATOR_TAB_ID)) {
+      initGenerator().catch((error) => {
+        logError("Generator initialization failed unexpectedly.", error);
+      });
     }
 
     logInfo("Application initialized.", {
