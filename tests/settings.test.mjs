@@ -12,13 +12,8 @@ import {
   TAB_ITEMS,
 } from "../public/config/settings.js";
 
-const EXPECTED_TAB_COUNT = 4;
-const EXPECTED_TAB_IDS = Object.freeze([
-  "map",
-  "generator",
-  "soundtrack",
-  "quiz",
-]);
+const EXPECTED_TAB_COUNT = 3;
+const EXPECTED_TAB_IDS = Object.freeze(["map", "generator", "soundtrack"]);
 const EXPECTED_CENTER_LENGTH = 2;
 const MIN_LATITUDE = -90;
 const MAX_LATITUDE = 90;
@@ -65,7 +60,7 @@ const MUTATED_TITLE = "Changed title";
 const EXTRA_TAB = Object.freeze({ id: "extra", label: "Extra" });
 
 describe("TAB_ITEMS", () => {
-  it("is a frozen array containing the four expected tab IDs in order", () => {
+  it("is a frozen array containing the three expected tab IDs in order", () => {
     assert.equal(Array.isArray(TAB_ITEMS), true);
     assert.equal(Object.isFrozen(TAB_ITEMS), true);
     assert.equal(TAB_ITEMS.length, EXPECTED_TAB_COUNT);

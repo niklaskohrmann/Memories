@@ -24,7 +24,6 @@ export const TAB_ITEMS = Object.freeze([
   Object.freeze({ id: "map", label: "Karte" }),
   Object.freeze({ id: "generator", label: "Momente" }),
   Object.freeze({ id: "soundtrack", label: "Soundtrack" }),
-  Object.freeze({ id: "quiz", label: "Quiz" }),
 ]);
 
 /** @type {Readonly<AppConfig>} */

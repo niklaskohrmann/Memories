@@ -152,6 +152,10 @@ body.lightbox-open {
     box-shadow var(--transition-fast);
 }
 
+.tab-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .tab-btn:hover {
   color: var(--color-text);
   background-color: var(--color-surface-hover);
@@ -170,12 +174,16 @@ body.lightbox-open {
 
 @media (min-width: 480px) {
   .tab-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     border-radius: var(--radius-pill);
   }
 
   .tab-btn {
     border-radius: var(--radius-pill);
+  }
+
+  .tab-btn:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 
