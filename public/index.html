@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Für uns zwei</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <h1 id="app-title" class="site-title">Für uns zwei</h1>
+        <p id="app-subtitle" class="site-subtitle"></p>
+      </header>
+
+      <!-- Hidden error container populated by app.js on unexpected failures -->
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+      <noscript>
+        <p class="error-banner">
+          Bitte aktiviere JavaScript, damit alle Bereiche dieser Seite funktionieren.
+        </p>
+      </noscript>
+
+      <!-- Tab buttons are generated dynamically from TAB_ITEMS in settings.js -->
+      <nav
+        id="tab-nav"
+        class="tab-nav"
+        role="tablist"
+        aria-label="Bereiche"
+      ></nav>
+
+      <main class="content">
+        <section
+          id="panel-map"
+          class="panel"
+          data-panel="map"
+          role="tabpanel"
+          aria-labelledby="tab-map"
+        >
+          <article class="placeholder-card">
+            <h2>Unsere Karte</h2>
+            <p>
+              Hier entsteht unsere interaktive Karte mit Fotos und kleinen
+              Geschichten zu jedem Ort.
+            </p>
+          </article>
+        </section>
+
+        <section
+          id="panel-generator"
+          class="panel"
+          data-panel="generator"
+          role="tabpanel"
+          aria-labelledby="tab-generator"
+          hidden
+        >
+          <article class="placeholder-card">
+            <h2>Weißt du noch&hellip;?</h2>
+            <p>
+              Hier zieht bald der Zufallsgenerator gemeinsame Erinnerungen und
+              Ideen für unser nächstes Date.
+            </p>
+          </article>
+        </section>
+
+        <section
+          id="panel-soundtrack"
+          class="panel"
+          data-panel="soundtrack"
+          role="tabpanel"
+          aria-labelledby="tab-soundtrack"
+          hidden
+        >
+          <article class="placeholder-card">
+            <h2>Unser Soundtrack</h2>
+            <p>
+              Hier kommen unsere Spotify-Playlist und kurze Notizen zu den
+              Songs hin.
+            </p>
+          </article>
+        </section>
+
+        <section
+          id="panel-quiz"
+          class="panel"
+          data-panel="quiz"
+          role="tabpanel"
+          aria-labelledby="tab-quiz"
+          hidden
+        >
+          <article class="placeholder-card">
+            <h2>Unser Mini-Quiz</h2>
+            <p>
+              Hier wartet bald ein kleines Quiz mit unseren Insidern und einer
+              geheimen Botschaft am Ende.
+            </p>
+          </article>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p id="app-footer"></p>
+      </footer>
+    </div>
+  </body>
+</html>

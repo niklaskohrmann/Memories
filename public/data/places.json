@@ -1,0 +1,29 @@
+[
+  {
+    "id": "lieblingscafe",
+    "title": "Unser Lieblingscafé",
+    "lat": 51.3397,
+    "lng": 12.3731,
+    "description": "Beispiel-Eintrag: Hier kannst du eure erste gemeinsame Erinnerung an diesen Ort reinschreiben.",
+    "date": "2023-05-14",
+    "image": ""
+  },
+  {
+    "id": "ostsee-wochenende",
+    "title": "Wochenende am Meer",
+    "lat": 54.1755,
+    "lng": 12.0806,
+    "description": "Beispiel-Eintrag: Wind, Sand in den Schuhen und abends noch kurz ans Wasser.",
+    "date": "2024-07-20",
+    "image": ""
+  },
+  {
+    "id": "staedtetrip-prag",
+    "title": "Städtetrip nach Prag",
+    "lat": 50.0755,
+    "lng": 14.4378,
+    "description": "Beispiel-Eintrag: Den ganzen Tag durch die Gassen gelaufen und viel zu gut gegessen.",
+    "date": "2025-04-12",
+    "image": ""
+  }
+]

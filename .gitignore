@@ -1,0 +1,20 @@
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+
+# Dependencies and logs (if tooling is added later)
+node_modules/
+*.log
+
+# Cloudflare local state
+.wrangler/

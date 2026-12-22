@@ -1,0 +1,44 @@
+[
+  {
+    "id": "memory-regen-spaziergang",
+    "type": "memory",
+    "text": "Beispiel-Erinnerung: Als wir komplett ohne Schirm unterwegs waren und trotzdem nur gelacht haben.",
+    "date": "2023-06-03",
+    "image": ""
+  },
+  {
+    "id": "memory-sonntagsfruehstueck",
+    "type": "memory",
+    "text": "Beispiel-Erinnerung: Ein viel zu spätes Sonntagsfrühstück mit Musik in der Küche.",
+    "date": "2024-02-18",
+    "image": ""
+  },
+  {
+    "id": "memory-sommerabend",
+    "type": "memory",
+    "text": "Beispiel-Erinnerung: Bis nach Sonnenuntergang draußen gesessen und komplett die Zeit vergessen.",
+    "date": "2025-08-09",
+    "image": ""
+  },
+  {
+    "id": "date-kochkurs",
+    "type": "date",
+    "text": "Beispiel-Date-Idee: Zusammen ein Gericht kochen, das wir noch nie probiert haben — Handy bleibt im Flugmodus.",
+    "date": "",
+    "image": ""
+  },
+  {
+    "id": "date-sonnenuntergang-picknick",
+    "type": "date",
+    "text": "Beispiel-Date-Idee: Decke einpacken, Lieblingssnacks mitnehmen und irgendwo draußen den Sonnenuntergang schauen.",
+    "date": "",
+    "image": ""
+  },
+  {
+    "id": "date-neue-stadt-tag",
+    "type": "date",
+    "text": "Beispiel-Date-Idee: Morgens den nächsten Zug in eine Stadt nehmen, in der wir noch nie zusammen waren.",
+    "date": "",
+    "image": ""
+  }
+]

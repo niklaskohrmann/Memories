@@ -1,0 +1,36 @@
+[
+  {
+    "id": "quiz-beispiel-1",
+    "question": "Beispiel-Frage 1: Was gehört zu einem perfekten gemeinsamen Sonntag?",
+    "options": [
+      "Früh aufstehen und Steuererklärung machen",
+      "Lange ausschlafen, Kaffee und kein fester Plan",
+      "Um 6 Uhr morgens zum Baumarkt fahren"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beispiel-Erklärung: Hier kannst du nach der Antwort einen kleinen Insider oder eine nette Zeile ergänzen."
+  },
+  {
+    "id": "quiz-beispiel-2",
+    "question": "Beispiel-Frage 2: Was nehmen wir für den nächsten Kurztrip auf jeden Fall mit?",
+    "options": [
+      "Gute Musik für unterwegs",
+      "Drei leere Koffer",
+      "Einen Drucker"
+    ],
+    "correctIndex": 0,
+    "explanation": "Beispiel-Erklärung: Ohne Playlist ist die Fahrt nur halb so gut."
+  },
+  {
+    "id": "quiz-beispiel-3",
+    "question": "Beispiel-Frage 3: Welches Ziel wäre dein Favorit für ein freies Wochenende?",
+    "options": [
+      "Berge und Wandern",
+      "Meer und Spaziergang",
+      "Neue Stadt erkunden",
+      "Einfach gemütlich zuhause bleiben"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beispiel-Erklärung: Tausch diese Frage einfach durch ein echtes Insider-Detail über euch zwei aus."
+  }
+]
