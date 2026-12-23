@@ -10,8 +10,8 @@
     "images": [
       "./assets/images/img-6214-b8254a3c.webp",
       "./assets/images/img-2468-23bc3abf.webp",
-      "./assets/images/leipzig.webp"
-
+      "./assets/images/l1.webp",
+      "./assets/images/l2.webp"
     ]
   },
   {
@@ -33,14 +33,17 @@
     "lng": 9.488172,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
     "date": "2025-01-01",
-    "image": "./assets/images/img-7509-67a4537a.webp",
+    "image": "./assets/images/s7.webp",
     "images": [
       "./assets/images/img-7509-67a4537a.webp",
-      "./assets/images/wuerzburg.webp",
-      "./assets/images/zuhasue 2.webp",
-      "./assets/images/zuhasue2.webp",
-      "./assets/images/silvester.webp",
-      "./assets/images/zuhasue2 (2).webp"
+      "./assets/images/s1.webp",
+      "./assets/images/s2.webp",
+      "./assets/images/s3.webp",
+      "./assets/images/s4.webp",
+      "./assets/images/s5.webp",
+      "./assets/images/s6.webp",
+      "./assets/images/s7.webp",
+      "./assets/images/s8.webp"
     ]
   },
   {
@@ -52,7 +55,11 @@
     "date": "2025-02-06",
     "image": "./assets/images/img-8674-e709a8fd.webp",
     "images": [
-      "./assets/images/img-8674-e709a8fd.webp"
+      "./assets/images/img-8674-e709a8fd.webp",
+      "./assets/images/I1.webp",
+      "./assets/images/i2.webp",
+      "./assets/images/i3.webp",
+      "./assets/images/i4.webp"
     ]
   },
   {
@@ -69,15 +76,42 @@
     ]
   },
   {
+    "id": "place-2025-09-09-cf8385",
+    "title": "Jakarta",
+    "lat": -6.169558,
+    "lng": 106.832169,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2025-09-09",
+    "image": "./assets/images/img-0598-cf8385a6.webp",
+    "images": [
+      "./assets/images/img-0598-cf8385a6.webp"
+    ]
+  },
+  {
+    "id": "place-2025-09-10-6ecfa6",
+    "title": "Orang-Utan",
+    "lat": -2.771534,
+    "lng": 111.779409,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2025-09-10",
+    "image": "./assets/images/img-0821-399ee81a.webp",
+    "images": [
+      "./assets/images/img-0821-399ee81a.webp",
+      "./assets/images/img-8434-95dd85b5.webp",
+      "./assets/images/img-0958-7070f9c7.webp"
+    ]
+  },
+  {
     "id": "place-2025-09-14-a334f5",
     "title": "Java 1",
-    "lat": -7.706931,
-    "lng": 110.351484,
+    "lat": -7.738847,
+    "lng": 110.302799,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
     "date": "2025-09-14",
     "image": "./assets/images/img-1042-a334f5a8.webp",
     "images": [
       "./assets/images/img-1042-a334f5a8.webp",
+      "./assets/images/img-0982-fbcd09ef.webp",
       "./assets/images/img-1089-d0919e1c.webp",
       "./assets/images/img-1227-b01907ae.webp",
       "./assets/images/img-1287-3d6841d1.webp",
@@ -102,15 +136,34 @@
   {
     "id": "place-2025-09-20-6cc521",
     "title": "Lombok",
-    "lat": -8.741349,
-    "lng": 116.394207,
+    "lat": -8.680631,
+    "lng": 116.442873,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
     "date": "2025-09-20",
     "image": "./assets/images/img-1821-6cc521bb.webp",
     "images": [
       "./assets/images/img-1821-6cc521bb.webp",
-      "./assets/images/img-2182-38d625b4.webp",
-      "./assets/images/lonok.webp"
+      "./assets/images/img-2155-3be35994.webp",
+      "./assets/images/img-2157-6ed8683f.webp",
+      "./assets/images/img-2182-38d625b4.webp"
+    ]
+  },
+  {
+    "id": "place-2026-09-21-b13ce0",
+    "title": "Bayern",
+    "lat": 48.135558,
+    "lng": 11.556171,
+    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "date": "2026-09-21",
+    "image": "./assets/images/img-3152-402731ca.webp",
+    "images": [
+      "./assets/images/img-3152-402731ca.webp",
+      "./assets/images/img-9854-ca88bf93.webp",
+      "./assets/images/img-9865-b8e2f128.webp",
+      "./assets/images/img-8274-cb40a2f0.webp",
+      "./assets/images/img-9882-1fd92514.webp",
+      "./assets/images/m1.webp",
+      "./assets/images/m2.webp"
     ]
   },
   {
@@ -128,29 +181,26 @@
   {
     "id": "place-2026-09-18-ea90a5",
     "title": "Milano",
-    "lat": 45.465631,
-    "lng": 9.190089,
+    "lat": 45.466854,
+    "lng": 9.192597,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
     "date": "2026-09-18",
     "image": "./assets/images/img-9819-ea90a506.webp",
     "images": [
-      "./assets/images/img-9819-ea90a506.webp"
+      "./assets/images/img-9819-ea90a506.webp",
+      "./assets/images/img-8756-c5b529c8.webp"
     ]
   },
   {
-    "id": "place-2026-09-21-b13ce0",
-    "title": "Bayern",
-    "lat": 48.100827,
-    "lng": 11.430379,
+    "id": "place-2026-09-21-b13ce0-2",
+    "title": "Thaining - Die Hood",
+    "lat": 47.975506,
+    "lng": 10.958517,
     "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
     "date": "2026-09-21",
     "image": "./assets/images/img-9840-b13ce0cf.webp",
     "images": [
-      "./assets/images/img-9840-b13ce0cf.webp",
-      "./assets/images/img-9854-ca88bf93.webp",
-      "./assets/images/img-9865-b8e2f128.webp",
-      "./assets/images/img-8274-cb40a2f0.webp",
-      "./assets/images/img-9882-1fd92514.webp"
+      "./assets/images/img-9840-b13ce0cf.webp"
     ]
   }
 ]

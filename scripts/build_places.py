@@ -4,6 +4,9 @@ Scans a local folder of JPEG/HEIC originals (outside public/), extracts EXIF GPS
 coordinates and timestamps, clusters nearby photos by Haversine distance, exports
 EXIF-stripped WebP files, and merges results into places.json while preserving
 manually edited titles, descriptions, dates, and preview choices.
+
+Optionally moves (archive) or deletes transferred inbox originals after
+verifying that both the WebP output and the places.json reference exist.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ import logging
 import math
 from pathlib import Path
 import re
+import shutil
 import sys
 from typing import Any, Callable
 import unicodedata
@@ -26,7 +30,15 @@ LOGGER = logging.getLogger("build_places")
 DEFAULT_RAW_DIR = Path("raw_photos")
 DEFAULT_IMAGES_DIR = Path("public/assets/images")
 DEFAULT_PLACES_JSON = Path("public/data/places.json")
+DEFAULT_ARCHIVE_SUBDIR = "_processed"
 PUBLIC_IMAGE_URL_PREFIX = "./assets/images/"
+
+CLEANUP_NONE = "none"
+CLEANUP_ARCHIVE = "archive"
+CLEANUP_DELETE = "delete"
+VALID_CLEANUP_MODES = frozenset({CLEANUP_NONE, CLEANUP_ARCHIVE, CLEANUP_DELETE})
+DEFAULT_CLI_CLEANUP_MODE = CLEANUP_ARCHIVE
+DEFAULT_FUNCTION_CLEANUP_MODE = CLEANUP_NONE
 
 SUPPORTED_EXTENSIONS = frozenset({".jpg", ".jpeg", ".heic", ".heif"})
 HEIC_EXTENSIONS = frozenset({".heic", ".heif"})
@@ -120,6 +132,7 @@ class PhotoRecord:
     lng: float
     taken_at: datetime | None
     is_cover: bool
+    is_archived: bool = False
 
 
 @dataclass
@@ -149,6 +162,15 @@ class MergeResult:
 
 
 @dataclass(frozen=True)
+class CleanupResult:
+    """Outcome of moving or deleting transferred inbox originals."""
+
+    archived_count: int
+    deleted_count: int
+    skipped_files: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class BuildSummary:
     """Execution statistics returned after building places.json."""
 
@@ -160,6 +182,10 @@ class BuildSummary:
     preserved_count: int
     exported_count: int
     absorbed_count: int = 0
+    scanned_archived_count: int = 0
+    archived_count: int = 0
+    deleted_count: int = 0
+    cleanup_skipped: tuple[str, ...] = ()
 
 
 def configure_logging() -> None:
@@ -170,13 +196,23 @@ def configure_logging() -> None:
     )
 
 
+def resolve_archive_dir(raw_dir: Path, archive_dir: Path | None) -> Path:
+    """Resolve the archive directory, defaulting to raw_dir/_processed."""
+    if archive_dir is not None:
+        return archive_dir
+    return raw_dir / DEFAULT_ARCHIVE_SUBDIR
+
+
 def validate_options(
     radius_m: float,
     max_size: int,
     quality: int,
     coord_decimals: int,
+    cleanup_mode: str = DEFAULT_FUNCTION_CLEANUP_MODE,
+    raw_dir: Path | None = None,
+    archive_dir: Path | None = None,
 ) -> None:
-    """Validate numeric CLI options before touching the filesystem."""
+    """Validate CLI and cleanup options before touching the filesystem."""
     if not math.isfinite(radius_m) or radius_m <= 0:
         raise ValueError("Cluster radius must be a finite number greater than 0.")
     if isinstance(max_size, bool) or not isinstance(max_size, int) or max_size <= 0:
@@ -198,6 +234,14 @@ def validate_options(
             f"Coordinate decimals must be between {MIN_COORD_DECIMALS} "
             f"and {MAX_COORD_DECIMALS}."
         )
+    if not isinstance(cleanup_mode, str) or cleanup_mode not in VALID_CLEANUP_MODES:
+        allowed = ", ".join(sorted(VALID_CLEANUP_MODES))
+        raise ValueError(f"Cleanup mode must be one of: {allowed}.")
+    if raw_dir is not None and archive_dir is not None:
+        if raw_dir.resolve().is_relative_to(archive_dir.resolve()):
+            raise ValueError(
+                "Archive directory must not be or contain the raw directory."
+            )
 
 
 def build_safe_slug(stem: str) -> str:
@@ -448,27 +492,38 @@ def cluster_photos(
     return clusters
 
 
-def collect_image_files(raw_dir: Path) -> list[Path]:
-    """Recursively collect supported image files while skipping hidden files."""
-    if not raw_dir.exists() or not raw_dir.is_dir():
+def collect_image_files(
+    source_dir: Path,
+    exclude_dirs: tuple[Path, ...] = (),
+) -> list[Path]:
+    """Recursively collect supported image files while skipping hidden and excluded dirs."""
+    if not source_dir.exists() or not source_dir.is_dir():
         raise FileNotFoundError(
-            f"Raw photo directory not found: {raw_dir}. "
+            f"Raw photo directory not found: {source_dir}. "
             "Create it and place your original JPEG/HEIC photos inside."
         )
 
+    excluded_resolved = tuple(path.resolve() for path in exclude_dirs)
     matched_files: list[Path] = []
-    for candidate in raw_dir.rglob("*"):
+    for candidate in source_dir.rglob("*"):
         if not candidate.is_file():
             continue
         if candidate.name.startswith(HIDDEN_FILE_PREFIX):
             continue
         if candidate.suffix.lower() not in SUPPORTED_EXTENSIONS:
             continue
+        if excluded_resolved:
+            resolved_candidate = candidate.resolve()
+            if any(
+                resolved_candidate.is_relative_to(excluded)
+                for excluded in excluded_resolved
+            ):
+                continue
         matched_files.append(candidate)
 
     return sorted(
         matched_files,
-        key=lambda file_path: file_path.relative_to(raw_dir).as_posix().lower(),
+        key=lambda file_path: file_path.relative_to(source_dir).as_posix().lower(),
     )
 
 
@@ -536,6 +591,14 @@ def export_webp(
         )
 
 
+def _has_valid_output_file(target_path: Path) -> bool:
+    """Return True if target_path exists as a non-empty regular file."""
+    try:
+        return target_path.is_file() and target_path.stat().st_size > 0
+    except OSError:
+        return False
+
+
 def load_existing_places(places_path: Path) -> list[dict[str, Any]]:
     """Load an existing places.json array, or return an empty list if absent."""
     if not places_path.exists():
@@ -578,6 +641,14 @@ def _extract_entry_image_urls(entry: dict[str, Any]) -> set[str]:
         for item in gallery:
             if isinstance(item, str) and item.strip():
                 urls.add(item.strip())
+    return urls
+
+
+def _extract_written_image_urls(entries: list[dict[str, Any]]) -> set[str]:
+    """Collect all image URLs present in the serialized places.json entries."""
+    urls: set[str] = set()
+    for entry in entries:
+        urls.update(_extract_entry_image_urls(entry))
     return urls
 
 
@@ -746,31 +817,19 @@ def merge_with_existing(
     )
 
 
-def build_places_from_folder(
-    raw_dir: Path,
-    images_dir: Path,
-    places_path: Path,
-    radius_m: float = DEFAULT_CLUSTER_RADIUS_M,
-    max_side_px: int = DEFAULT_MAX_IMAGE_SIDE_PX,
-    quality: int = DEFAULT_WEBP_QUALITY,
-    coord_decimals: int = DEFAULT_COORD_DECIMALS,
-    dry_run: bool = False,
-    metadata_reader: Callable[[Path], PhotoMetadata | None] = read_image_metadata,
-    image_exporter: Callable[[Path, Path, int, int], None] = export_webp,
-) -> BuildSummary:
-    """Orchestrate scanning, metadata extraction, clustering, export, and JSON merge."""
-    validate_options(radius_m, max_side_px, quality, coord_decimals)
-    image_files = collect_image_files(raw_dir)
-    if metadata_reader is read_image_metadata or image_exporter is export_webp:
-        register_heif_if_needed(image_files)
-
-    existing_entries = load_existing_places(places_path)
+def _read_photo_records(
+    image_files: list[Path],
+    base_dir: Path,
+    metadata_reader: Callable[[Path], PhotoMetadata | None],
+    is_archived: bool,
+) -> tuple[list[PhotoRecord], list[str], list[str]]:
+    """Read EXIF metadata for one directory batch and classify failures."""
     gps_photos: list[PhotoRecord] = []
     missing_gps: list[str] = []
     failed_files: list[str] = []
 
     for source_path in image_files:
-        relative_path = source_path.relative_to(raw_dir)
+        relative_path = source_path.relative_to(base_dir)
         rel_label = relative_path.as_posix()
         try:
             metadata = metadata_reader(source_path)
@@ -794,33 +853,250 @@ def build_places_from_folder(
                 lng=metadata.lng,
                 taken_at=metadata.taken_at,
                 is_cover=is_cover_filename(relative_path.stem),
+                is_archived=is_archived,
             )
         )
 
-    clusters = cluster_photos(gps_photos, radius_m=radius_m)
+    return gps_photos, missing_gps, failed_files
+
+
+def _export_ready_photos(
+    photos: list[PhotoRecord],
+    images_dir: Path,
+    max_side_px: int,
+    quality: int,
+    image_exporter: Callable[[Path, Path, int, int], None],
+) -> tuple[list[PhotoRecord], list[str], int]:
+    """Export inbox photos and any archived photos missing valid WebP outputs."""
+    ready_photos: list[PhotoRecord] = []
+    failed_exports: list[str] = []
+    exported_count = 0
+
+    for photo in photos:
+        target_path = images_dir / photo.output_filename
+        if photo.is_archived and _has_valid_output_file(target_path):
+            ready_photos.append(photo)
+            continue
+        try:
+            image_exporter(photo.source_path, target_path, max_side_px, quality)
+        except Exception as error:  # noqa: BLE001 - isolate single export failures
+            rel_label = photo.relative_path.as_posix()
+            LOGGER.warning("Failed to export %s: %s", rel_label, error)
+            failed_exports.append(rel_label)
+            continue
+        exported_count += 1
+        ready_photos.append(photo)
+
+    return ready_photos, failed_exports, exported_count
+
+
+def cleanup_transferred_photos(
+    ready_photos: list[PhotoRecord],
+    images_dir: Path,
+    written_urls: set[str],
+    cleanup_mode: str,
+    archive_dir: Path,
+) -> CleanupResult:
+    """Archive or delete inbox originals verified in images_dir and places.json.
+
+    Already-archived photos are never touched. A file is cleaned up only when
+    its WebP output exists and is non-empty, and its URL is referenced in the
+    successfully written places.json.
+    """
+    if cleanup_mode == CLEANUP_NONE:
+        return CleanupResult(archived_count=0, deleted_count=0, skipped_files=())
+
+    archived_count = 0
+    deleted_count = 0
+    skipped_files: list[str] = []
+
+    for photo in ready_photos:
+        if photo.is_archived:
+            continue
+
+        rel_label = photo.relative_path.as_posix()
+        target_path = images_dir / photo.output_filename
+
+        if photo.output_url not in written_urls:
+            LOGGER.warning(
+                "Skipped cleanup for %s: URL missing from places.json.",
+                rel_label,
+            )
+            skipped_files.append(rel_label)
+            continue
+
+        if not _has_valid_output_file(target_path):
+            LOGGER.warning(
+                "Skipped cleanup for %s: WebP output missing or empty (%s).",
+                rel_label,
+                target_path,
+            )
+            skipped_files.append(rel_label)
+            continue
+
+        if cleanup_mode == CLEANUP_ARCHIVE:
+            destination_path = archive_dir / photo.relative_path
+            try:
+                if destination_path.exists():
+                    LOGGER.warning(
+                        "Skipped archiving %s: destination already exists (%s).",
+                        rel_label,
+                        destination_path,
+                    )
+                    skipped_files.append(rel_label)
+                    continue
+                destination_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(photo.source_path), str(destination_path))
+                archived_count += 1
+            except OSError as error:
+                LOGGER.warning("Failed to archive %s: %s", rel_label, error)
+                skipped_files.append(rel_label)
+        elif cleanup_mode == CLEANUP_DELETE:
+            try:
+                photo.source_path.unlink()
+                deleted_count += 1
+            except OSError as error:
+                LOGGER.warning("Failed to delete %s: %s", rel_label, error)
+                skipped_files.append(rel_label)
+
+    return CleanupResult(
+        archived_count=archived_count,
+        deleted_count=deleted_count,
+        skipped_files=tuple(skipped_files),
+    )
+
+
+def build_places_from_folder(
+    raw_dir: Path,
+    images_dir: Path,
+    places_path: Path,
+    radius_m: float = DEFAULT_CLUSTER_RADIUS_M,
+    max_side_px: int = DEFAULT_MAX_IMAGE_SIDE_PX,
+    quality: int = DEFAULT_WEBP_QUALITY,
+    coord_decimals: int = DEFAULT_COORD_DECIMALS,
+    dry_run: bool = False,
+    metadata_reader: Callable[[Path], PhotoMetadata | None] = read_image_metadata,
+    image_exporter: Callable[[Path, Path, int, int], None] = export_webp,
+    cleanup_mode: str = DEFAULT_FUNCTION_CLEANUP_MODE,
+    archive_dir: Path | None = None,
+) -> BuildSummary:
+    """Orchestrate scanning, metadata extraction, export, merge, and optional cleanup.
+
+    Library default cleanup_mode is 'none' for backwards compatibility; the CLI
+    defaults to 'archive' (moves transferred inbox files into raw_dir/_processed
+    so raw_dir stays clean while keeping originals available for re-clustering).
+    """
+    resolved_archive_dir = resolve_archive_dir(raw_dir, archive_dir)
+    validate_options(
+        radius_m=radius_m,
+        max_size=max_side_px,
+        quality=quality,
+        coord_decimals=coord_decimals,
+        cleanup_mode=cleanup_mode,
+        raw_dir=raw_dir,
+        archive_dir=resolved_archive_dir,
+    )
+
+    inbox_files = collect_image_files(raw_dir, exclude_dirs=(resolved_archive_dir,))
+    archived_files: list[Path] = []
+    if resolved_archive_dir.exists() and resolved_archive_dir.is_dir():
+        archived_files = collect_image_files(resolved_archive_dir)
+
+    if metadata_reader is read_image_metadata or image_exporter is export_webp:
+        register_heif_if_needed([*inbox_files, *archived_files])
+
+    existing_entries = load_existing_places(places_path)
+
+    inbox_photos, missing_gps, failed_files = _read_photo_records(
+        image_files=inbox_files,
+        base_dir=raw_dir,
+        metadata_reader=metadata_reader,
+        is_archived=False,
+    )
+    archived_photos, archived_missing_gps, archived_failed_files = _read_photo_records(
+        image_files=archived_files,
+        base_dir=resolved_archive_dir,
+        metadata_reader=metadata_reader,
+        is_archived=True,
+    )
+
+    if archived_missing_gps:
+        LOGGER.warning(
+            "Archived photos without valid GPS (%d) were skipped.",
+            len(archived_missing_gps),
+        )
+    if archived_failed_files:
+        LOGGER.warning(
+            "Archived unreadable photos (%d) were skipped.",
+            len(archived_failed_files),
+        )
+
+    inbox_rel_keys = {photo.relative_path.as_posix().lower() for photo in inbox_photos}
+    deduped_archived: list[PhotoRecord] = []
+    for photo in archived_photos:
+        rel_key = photo.relative_path.as_posix().lower()
+        if rel_key in inbox_rel_keys:
+            LOGGER.warning(
+                "Duplicate relative path '%s' exists in both inbox and archive; "
+                "using inbox copy for clustering and leaving archive untouched.",
+                photo.relative_path.as_posix(),
+            )
+            continue
+        deduped_archived.append(photo)
+
+    all_gps_photos = [*inbox_photos, *deduped_archived]
+
+    exported_count = 0
+    if dry_run:
+        ready_photos = all_gps_photos
+        if cleanup_mode != CLEANUP_NONE and inbox_photos:
+            LOGGER.info(
+                "DRY RUN | Would process cleanup (mode=%s) for up to %d inbox photo(s).",
+                cleanup_mode,
+                len(inbox_photos),
+            )
+    else:
+        ready_photos, failed_exports, exported_count = _export_ready_photos(
+            photos=all_gps_photos,
+            images_dir=images_dir,
+            max_side_px=max_side_px,
+            quality=quality,
+            image_exporter=image_exporter,
+        )
+        failed_files.extend(failed_exports)
+
+    clusters = cluster_photos(ready_photos, radius_m=radius_m)
     merge_result = merge_with_existing(
         clusters,
         existing_entries,
         coord_decimals=coord_decimals,
     )
 
-    exported_count = 0
+    cleanup_result = CleanupResult(archived_count=0, deleted_count=0, skipped_files=())
     if not dry_run:
-        for photo in gps_photos:
-            target_path = images_dir / photo.output_filename
-            image_exporter(photo.source_path, target_path, max_side_px, quality)
-            exported_count += 1
         write_places_json(places_path, merge_result.entries)
+        written_urls = _extract_written_image_urls(merge_result.entries)
+        cleanup_result = cleanup_transferred_photos(
+            ready_photos=ready_photos,
+            images_dir=images_dir,
+            written_urls=written_urls,
+            cleanup_mode=cleanup_mode,
+            archive_dir=resolved_archive_dir,
+        )
 
     return BuildSummary(
-        scanned_count=len(image_files),
-        gps_count=len(gps_photos),
+        scanned_count=len(inbox_files),
+        gps_count=len(inbox_photos),
         missing_gps=tuple(missing_gps),
         failed_files=tuple(failed_files),
         cluster_count=len(clusters),
         preserved_count=merge_result.preserved_count,
         exported_count=exported_count,
         absorbed_count=merge_result.absorbed_count,
+        scanned_archived_count=len(archived_files),
+        archived_count=cleanup_result.archived_count,
+        deleted_count=cleanup_result.deleted_count,
+        cleanup_skipped=cleanup_result.skipped_files,
     )
 
 
@@ -835,6 +1111,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW_DIR)
     parser.add_argument("--images-dir", type=Path, default=DEFAULT_IMAGES_DIR)
     parser.add_argument("--places-json", type=Path, default=DEFAULT_PLACES_JSON)
+    parser.add_argument(
+        "--archive-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Target directory for --cleanup archive "
+            f"(default: <raw-dir>/{DEFAULT_ARCHIVE_SUBDIR})."
+        ),
+    )
+    parser.add_argument(
+        "--cleanup",
+        choices=sorted(VALID_CLEANUP_MODES),
+        default=DEFAULT_CLI_CLEANUP_MODE,
+        help=(
+            "What to do with verified transferred inbox photos after writing "
+            f"places.json (default: {DEFAULT_CLI_CLEANUP_MODE})."
+        ),
+    )
     parser.add_argument(
         "--radius-m",
         type=float,
@@ -858,7 +1152,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Preview clustering and missing GPS files without writing outputs.",
+        help="Preview clustering, missing GPS, and cleanup without writing outputs.",
     )
     return parser.parse_args(argv)
 
@@ -867,6 +1161,12 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point returning exit code 0 on success or 1 on failure."""
     configure_logging()
     args = parse_args(argv)
+
+    if args.cleanup == CLEANUP_DELETE and not args.dry_run:
+        LOGGER.warning(
+            "Cleanup mode 'delete' permanently removes raw originals; future "
+            "photos from the same location will not re-cluster with deleted originals."
+        )
 
     try:
         summary = build_places_from_folder(
@@ -878,6 +1178,8 @@ def main(argv: list[str] | None = None) -> int:
             quality=args.quality,
             coord_decimals=args.coord_decimals,
             dry_run=args.dry_run,
+            cleanup_mode=args.cleanup,
+            archive_dir=args.archive_dir,
         )
     except (FileNotFoundError, RuntimeError, ValueError, json.JSONDecodeError) as error:
         LOGGER.error("%s", error)
@@ -885,14 +1187,18 @@ def main(argv: list[str] | None = None) -> int:
 
     mode_label = "DRY RUN" if args.dry_run else "DONE"
     LOGGER.info(
-        "%s | scanned=%d gps=%d clusters=%d preserved=%d absorbed=%d exported=%d",
+        "%s | scanned=%d archived_scanned=%d gps=%d clusters=%d preserved=%d "
+        "absorbed=%d exported=%d archived=%d deleted=%d",
         mode_label,
         summary.scanned_count,
+        summary.scanned_archived_count,
         summary.gps_count,
         summary.cluster_count,
         summary.preserved_count,
         summary.absorbed_count,
         summary.exported_count,
+        summary.archived_count,
+        summary.deleted_count,
     )
 
     if summary.missing_gps:
@@ -901,8 +1207,16 @@ def main(argv: list[str] | None = None) -> int:
             LOGGER.warning("  - %s", file_name)
 
     if summary.failed_files:
-        LOGGER.warning("Unreadable photos skipped (%d):", len(summary.failed_files))
+        LOGGER.warning("Unreadable/failed photos skipped (%d):", len(summary.failed_files))
         for file_name in summary.failed_files:
+            LOGGER.warning("  - %s", file_name)
+
+    if summary.cleanup_skipped:
+        LOGGER.warning(
+            "Transferred photos kept in raw directory (%d):",
+            len(summary.cleanup_skipped),
+        )
+        for file_name in summary.cleanup_skipped:
             LOGGER.warning("  - %s", file_name)
 
     return 0
