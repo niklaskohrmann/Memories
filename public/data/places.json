@@ -4,7 +4,7 @@
     "title": "Zuhause",
     "lat": 51.332454,
     "lng": 12.394013,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "4 Jahre zusammen unter einem Dach",
     "date": "2024-01-09",
     "image": "./assets/images/img-6214-b8254a3c.webp",
     "images": [
@@ -31,7 +31,7 @@
     "title": "Zuhause 2",
     "lat": 49.749256,
     "lng": 9.488172,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Wo und wann wir uns gefunden haben",
     "date": "2025-01-01",
     "image": "./assets/images/s7.webp",
     "images": [
@@ -51,7 +51,7 @@
     "title": "Instanbul",
     "lat": 41.008464,
     "lng": 28.979975,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Bestes Essen!!",
     "date": "2025-02-06",
     "image": "./assets/images/img-8674-e709a8fd.webp",
     "images": [
@@ -67,7 +67,7 @@
     "title": "Berlin",
     "lat": 52.454642,
     "lng": 13.459,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Musik, Alkohol udn Rauch",
     "date": "2025-08-22",
     "image": "./assets/images/img-2047-92035804.webp",
     "images": [
@@ -80,7 +80,7 @@
     "title": "Jakarta",
     "lat": -6.169558,
     "lng": 106.832169,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Citylife",
     "date": "2025-09-09",
     "image": "./assets/images/img-0598-cf8385a6.webp",
     "images": [
@@ -92,7 +92,7 @@
     "title": "Orang-Utan",
     "lat": -2.771534,
     "lng": 111.779409,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Monkeyyyyyy!!!!",
     "date": "2025-09-10",
     "image": "./assets/images/img-0821-399ee81a.webp",
     "images": [
@@ -106,7 +106,7 @@
     "title": "Java 1",
     "lat": -7.738847,
     "lng": 110.302799,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Beeindruckende Natur und DU",
     "date": "2025-09-14",
     "image": "./assets/images/img-1042-a334f5a8.webp",
     "images": [
@@ -123,7 +123,7 @@
     "title": "Java 2",
     "lat": -8.074546,
     "lng": 112.935568,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Beeindruckende Natur und DU",
     "date": "2025-09-16",
     "image": "./assets/images/img-1380-8d3a2ef3.webp",
     "images": [
@@ -138,7 +138,7 @@
     "title": "Lombok",
     "lat": -8.680631,
     "lng": 116.442873,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Rollerlifesyle auf der Insel",
     "date": "2025-09-20",
     "image": "./assets/images/img-1821-6cc521bb.webp",
     "images": [
@@ -150,10 +150,10 @@
   },
   {
     "id": "place-2026-09-21-b13ce0",
-    "title": "Bayern",
+    "title": "München",
     "lat": 48.135558,
     "lng": 11.556171,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Tracht, Bier und Rene Redo",
     "date": "2026-09-21",
     "image": "./assets/images/img-3152-402731ca.webp",
     "images": [
@@ -171,7 +171,7 @@
     "title": "Monte Isola",
     "lat": 45.693569,
     "lng": 10.09245,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Limonchello Spritz, Wasser und Friends",
     "date": "2026-09-16",
     "image": "./assets/images/img-0409-d8f02660.webp",
     "images": [
@@ -183,7 +183,7 @@
     "title": "Milano",
     "lat": 45.466854,
     "lng": 9.192597,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Städtetrip mit den Boys und Grils",
     "date": "2026-09-18",
     "image": "./assets/images/img-9819-ea90a506.webp",
     "images": [
@@ -196,7 +196,7 @@
     "title": "Thaining - Die Hood",
     "lat": 47.975506,
     "lng": 10.958517,
-    "description": "Noch ohne Beschreibung — hier kannst du eure Erinnerung eintragen.",
+    "description": "Kühe streicheln und vegetarisch werden",
     "date": "2026-09-21",
     "image": "./assets/images/img-9840-b13ce0cf.webp",
     "images": [
